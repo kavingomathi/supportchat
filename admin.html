@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: linear-gradient(135deg, #E40000 0%, #6a0000 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 40px 36px;
+      width: 100%;
+      max-width: 440px;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+    }
+
+    .logo {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    .logo h1 {
+      font-size: 22px;
+      font-weight: 700;
+      color: #E40000;
+    }
+
+    .logo p {
+      font-size: 13px;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #555;
+      margin-bottom: 6px;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+      outline: none;
+      transition: border-color .2s;
+      color: #1a202c;
+    }
+
+    input:focus { border-color: #E40000; box-shadow: 0 0 0 3px rgba(228,0,0,.1); }
+
+    .divider {
+      border: none;
+      border-top: 1.5px dashed #e2e8f0;
+      margin: 20px 0;
+    }
+
+    .secret-box {
+      background: #fff8f8;
+      border: 1.5px solid #fed7d7;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+
+    .secret-box label { color: #c53030; }
+    .secret-box input { border-color: #feb2b2; background: #fff; }
+    .secret-box input:focus { border-color: #E40000; }
+
+    .secret-hint {
+      font-size: 11px;
+      color: #e53e3e;
+      margin-top: 6px;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 13px;
+      background: #E40000;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+      transition: background .2s;
+    }
+
+    .btn:hover { background: #b30000; }
+    .btn:active { transform: scale(.98); }
+
+    .msg {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-size: 13px;
+      margin-top: 16px;
+      display: none;
+      text-align: center;
+      font-weight: 500;
+    }
+
+    .msg.success {
+      background: #f0fff4;
+      border: 1px solid #9ae6b4;
+      color: #276749;
+    }
+
+    .msg.error {
+      background: #fff5f5;
+      border: 1px solid #fed7d7;
+      color: #c53030;
+    }
+
+    .back-link {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 13px;
+      color: #999;
+    }
+
+    .back-link a {
+      color: #E40000;
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .back-link a:hover { text-decoration: underline; }
+
+    .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: #aaa;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 14px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="card">
+  <div class="logo">
+    <h1>⚙️ Admin Panel</h1>
+    <p>Change login credentials</p>
+  </div>
+
+  <div class="section-title">New Credentials</div>
+
+  <div class="form-group">
+    <label>New Username</label>
+    <input type="text" id="new_username" placeholder="Enter new username"/>
+  </div>
+
+  <div class="form-group">
+    <label>New Password</label>
+    <input type="password" id="new_password" placeholder="Enter new password"/>
+  </div>
+
+  <div class="form-group">
+    <label>New Full Name</label>
+    <input type="text" id="new_fullname" placeholder="Enter full name"/>
+  </div>
+
+  <hr class="divider"/>
+
+  <div class="secret-box">
+    <label>🔑 Secret Key (Master Password)</label>
+    <input type="password" id="secret_key" placeholder="Enter secret key to confirm"/>
+    <div class="secret-hint">Default secret key: <strong>admin@secret123</strong></div>
+  </div>
+
+  <button class="btn" onclick="updateCredentials()">Update Credentials</button>
+
+  <div class="msg" id="msg"></div>
+
+  <div class="back-link">
+    <a href="../frontend/index.html">← Back to Login</a>
+  </div>
+</div>
+
+<script>
+async function updateCredentials() {
+  const new_username = document.getElementById('new_username').value.trim();
+  const new_password = document.getElementById('new_password').value.trim();
+  const new_fullname = document.getElementById('new_fullname').value.trim();
+  const secret_key   = document.getElementById('secret_key').value.trim();
+  const msg          = document.getElementById('msg');
+
+  // Frontend validation
+  if (!new_username || !new_password || !new_fullname || !secret_key) {
+    showMsg('error', '⚠️ Please fill in all fields.');
+    return;
+  }
+
+  if (new_password.length < 6) {
+    showMsg('error', '⚠️ Password must be at least 6 characters.');
+    return;
+  }
+
+  try {
+    const res  = await fetch('update_credentials.php', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify({ new_username, new_password, new_fullname, secret_key }),
+    });
+    const data = await res.json();
+
+    if (data.success) {
+      showMsg('success', `✅ Updated! New login → Username: ${new_username} | Password: ${new_password}`);
+      document.getElementById('new_username').value = '';
+      document.getElementById('new_password').value = '';
+      document.getElementById('new_fullname').value = '';
+      document.getElementById('secret_key').value   = '';
+    } else {
+      showMsg('error', '❌ ' + data.message);
+    }
+  } catch {
+    showMsg('error', '❌ Network error. Make sure XAMPP is running.');
+  }
+}
+
+function showMsg(type, text) {
+  const msg = document.getElementById('msg');
+  msg.className     = `msg ${type}`;
+  msg.textContent   = text;
+  msg.style.display = 'block';
+}
+</script>
+
+</body>
+</html>
